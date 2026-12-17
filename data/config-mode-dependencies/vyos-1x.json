@@ -23,7 +23,6 @@
         "firewall": ["firewall"]
     },
     "interfaces_eoip": {
-        "bonding": ["interfaces_bonding"],
         "firewall": ["firewall"],
         "static_arp": ["protocols_static_arp"]
     },

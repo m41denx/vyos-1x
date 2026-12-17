@@ -27,6 +27,7 @@ from vyos.configverify import verify_interface_exists
 from vyos.configverify import verify_mirror_redirect
 from vyos.configverify import verify_mtu_ipv6
 from vyos.configverify import verify_vrf
+from vyos.ifconfig import BondIf
 from vyos.ifconfig import EoIPIf
 from vyos.template import is_ipv4
 from vyos.template import is_ipv6
@@ -65,9 +66,6 @@ def get_config(config=None):
         or _family_changed(conf, base + [ifname, 'remote'])
     ):
         eoip.update({'rebuild_required': {}})
-        if 'is_bond_member' in eoip:
-            bond_if = next(iter(eoip['is_bond_member']))
-            set_dependents('bonding', conf, bond_if)
     else:
         for cli_option in [
             'source-address',
@@ -149,15 +147,23 @@ def apply(eoip):
         call_dependents()
         return None
 
+    rebuilt = False
     if 'rebuild_required' in eoip and exists:
         e = EoIPIf(**eoip)
         e.remove()
         exists = False
+        rebuilt = True
 
     e = EoIPIf(**eoip)
     if exists and 'change_required' in eoip:
         e.change_tunnel()
     e.update(eoip)
+
+    if rebuilt and 'is_bond_member' in eoip:
+        bond_if = next(iter(eoip['is_bond_member']))
+        if interface_exists(bond_if):
+            BondIf(bond_if).add_port(ifname)
+            e.set_admin_state('down' if 'disable' in eoip else 'up')
 
     call_dependents()
     return None
