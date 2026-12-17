@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<interfaceDefinition>
+  <node name="show">
+    <children>
+      <node name="interfaces">
+        <children>
+          <node name="eoip">
+            <properties>
+              <help>Show EoIP interface information</help>
+            </properties>
+            <command>${vyos_op_scripts_dir}/interfaces.py show_summary --intf-type=eoip</command>
+            <children>
+              <leafNode name="detail">
+                <properties>
+                  <help>Show detailed EoIP interface information</help>
+                </properties>
+                <command>${vyos_op_scripts_dir}/interfaces.py show --intf-type=eoip</command>
+              </leafNode>
+              <virtualTagNode>
+                <properties>
+                  <help>Show specified EoIP interface information</help>
+                  <completionHelp>
+                    <path>interfaces eoip</path>
+                  </completionHelp>
+                </properties>
+                <command>${vyos_op_scripts_dir}/interfaces.py show --intf-name="$4" --intf-type=eoip</command>
+                <children>
+                  <leafNode name="brief">
+                    <properties>
+                      <help>Show summary of the specified EoIP interface information</help>
+                    </properties>
+                    <command>${vyos_op_scripts_dir}/interfaces.py show_summary --intf-name="$4" --intf-type=eoip</command>
+                  </leafNode>
+                  #include <include/show-interface-type-event-log.xml.i>
+                </children>
+              </virtualTagNode>
+            </children>
+          </node>
+        </children>
+      </node>
+    </children>
+  </node>
+</interfaceDefinition>

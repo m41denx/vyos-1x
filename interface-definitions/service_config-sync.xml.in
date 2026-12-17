@@ -112,6 +112,12 @@
                       <valueless/>
                     </properties>
                   </leafNode>
+                  <leafNode name="eoip">
+                    <properties>
+                      <help>EoIP interface</help>
+                      <valueless/>
+                    </properties>
+                  </leafNode>
                   <leafNode name="ethernet">
                     <properties>
                       <help>Ethernet interface</help>

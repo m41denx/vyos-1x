@@ -167,7 +167,7 @@
                     <description>Allow prefix for IF-MIB data collection</description>
                   </valueHelp>
                   <constraint>
-                    <regex>(br|bond|dum|eth|gnv|macsec|peth|sstpc|tun|veth|vti|vtun|vxlan|wg|wlan|wwan)</regex>
+                    <regex>(br|bond|dum|eoip|eth|gnv|macsec|peth|sstpc|tun|veth|vti|vtun|vxlan|wg|wlan|wwan)</regex>
                   </constraint>
                   <multi/>
                 </properties>

@@ -55,6 +55,19 @@
                   <command>${vyos_op_scripts_dir}/interfaces.py clear_counters --intf-type dummy</command>
                 </standalone>
               </tagNode>
+              <tagNode name="eoip">
+                <properties>
+                  <help>Clear counters for a given EoIP interface</help>
+                  <completionHelp>
+                    <script>${vyos_completion_dir}/list_interfaces --type eoip</script>
+                  </completionHelp>
+                </properties>
+                <command>${vyos_op_scripts_dir}/interfaces.py clear_counters --intf-name "$5"</command>
+                <standalone>
+                  <help>Clear EoIP interface counters</help>
+                  <command>${vyos_op_scripts_dir}/interfaces.py clear_counters --intf-type eoip</command>
+                </standalone>
+              </tagNode>
               <tagNode name="ethernet">
                 <properties>
                   <help>Clear counters for a given ethernet interface</help>

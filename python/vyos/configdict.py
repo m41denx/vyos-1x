@@ -381,7 +381,7 @@ def is_source_interface(conf, interface, intftype=None):
     False -> interface type cannot have members
     """
     ret_val = None
-    intftypes = ['macsec', 'pppoe', 'pseudo-ethernet', 'tunnel', 'vxlan']
+    intftypes = ['eoip', 'macsec', 'pppoe', 'pseudo-ethernet', 'tunnel', 'vxlan']
     if not intftype:
         intftype = intftypes
 

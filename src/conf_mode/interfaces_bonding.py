@@ -31,6 +31,7 @@ from vyos.configverify import verify_vlan_config
 from vyos.configverify import verify_vrf
 from vyos.ethtool import Ethtool
 from vyos.ifconfig import BondIf
+from vyos.ifconfig import Interface
 from vyos.ifconfig.ethernet import EthernetIf
 from vyos.utils.assertion import assert_mac
 from vyos.utils.dict import dict_search
@@ -104,10 +105,14 @@ def get_config(config=None):
         tmp = {}
         for interface in interfaces_removed:
             # if member is deleted from bond, add dependencies to call
-            # ethernet commit again in apply function
-            # to apply options under ethernet section
-            set_dependents('ethernet', conf, interface)
-            if conf.exists(['ethernet', interface, 'disable']):
+            # the member interface commit again in apply function
+            if interface.startswith('eoip'):
+                set_dependents('eoip', conf, interface)
+                member_section = 'eoip'
+            else:
+                set_dependents('ethernet', conf, interface)
+                member_section = 'ethernet'
+            if conf.exists([member_section, interface, 'disable']):
                 tmp[interface] = {'disable': ''}
             else:
                 tmp[interface] = {}
@@ -120,23 +125,36 @@ def get_config(config=None):
 
     if dict_search('member.interface', bond) is not None:
         for interface in bond['member']['interface']:
-            interface_ethernet_config = conf.get_config_dict(
-                ['interfaces', 'ethernet', interface],
-                key_mangling=('-', '_'),
-                get_first_key=True,
-                no_tag_node_value_mangle=True,
-                with_defaults=False,
-                with_recursive_defaults=False)
+            if interface.startswith('eoip'):
+                interface_member_config = conf.get_config_dict(
+                    ['interfaces', 'eoip', interface],
+                    key_mangling=('-', '_'),
+                    get_first_key=True,
+                    no_tag_node_value_mangle=True,
+                    with_defaults=False,
+                    with_recursive_defaults=False)
+                # Only propagate disable state for EoIP members; tunnel parameters
+                # (remote, source-address, tunnel-id, keepalive) are expected.
+                if 'disable' in interface_member_config:
+                    bond['member']['interface'][interface].update({'disable': ''})
+            else:
+                interface_ethernet_config = conf.get_config_dict(
+                    ['interfaces', 'ethernet', interface],
+                    key_mangling=('-', '_'),
+                    get_first_key=True,
+                    no_tag_node_value_mangle=True,
+                    with_defaults=False,
+                    with_recursive_defaults=False)
 
-            bond['member']['interface'][interface].update({'config_paths' :
-                dict_to_paths_values(interface_ethernet_config)})
+                bond['member']['interface'][interface].update({'config_paths' :
+                    dict_to_paths_values(interface_ethernet_config)})
+
+                if 'disable' in interface_ethernet_config:
+                    bond['member']['interface'][interface].update({'disable': ''})
 
             # Check if member interface is a new member
             if not conf.exists_effective(base + [ifname, 'member', 'interface', interface]):
                 bond['member']['interface'][interface].update({'new_added' : {}})
-
-            if 'disable' in interface_ethernet_config:
-                bond['member']['interface'][interface].update({'disable': ''})
 
             # Check if member interface is already member of another bridge
             tmp = is_member(conf, interface, 'bridge')
@@ -248,8 +266,9 @@ def verify(bond):
 
             if mtu := bond.get('mtu'):
                 mtu = int(mtu)
-                max_mtu = int(EthernetIf(interface).get_max_mtu())
-                min_mtu = int(EthernetIf(interface).get_min_mtu())
+                member_if = Interface(interface) if interface.startswith('eoip') else EthernetIf(interface)
+                max_mtu = int(member_if.get_max_mtu())
+                min_mtu = int(member_if.get_min_mtu())
                 if mtu > max_mtu:
                     raise ConfigError('Configured MTU is greater then member '\
                                       f'interface "{interface}" maximum of {max_mtu}!')
@@ -257,8 +276,9 @@ def verify(bond):
                     raise ConfigError('Configured MTU is less then member '\
                                       f'interface "{interface}" minimum of {min_mtu}!')
 
-            # not all ethernet drivers support interface bonding
-            if not Ethtool(interface).check_bonding():
+            # not all ethernet drivers support interface bonding; EoIP virtual
+            # Ethernet interfaces support bonding without ethtool driver ops
+            if not interface.startswith('eoip') and not Ethtool(interface).check_bonding():
                 raise ConfigError(error_msg + 'driver is not supported!')
 
     if 'primary' in bond:

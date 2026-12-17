@@ -22,6 +22,7 @@ from vyos.ifconfig.vrrp import VRRP
 from vyos.ifconfig.bond import BondIf
 from vyos.ifconfig.bridge import BridgeIf
 from vyos.ifconfig.dummy import DummyIf
+from vyos.ifconfig.eoip import EoIPIf
 from vyos.ifconfig.ethernet import EthernetIf
 from vyos.ifconfig.geneve import GeneveIf
 from vyos.ifconfig.loopback import LoopbackIf

@@ -29,6 +29,12 @@
       </properties>
       <command>${vyos_op_scripts_dir}/config_sync.py show_sync_diff --section="interfaces dummy" --source="$5"</command>
     </leafNode>
+    <leafNode name="eoip">
+      <properties>
+        <help>EoIP interface</help>
+      </properties>
+      <command>${vyos_op_scripts_dir}/config_sync.py show_sync_diff --section="interfaces eoip" --source="$5"</command>
+    </leafNode>
     <leafNode name="ethernet">
       <properties>
         <help>Ethernet interface</help>

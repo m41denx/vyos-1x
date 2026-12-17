@@ -8,6 +8,7 @@
         "group_resync": ["system_conntrack", "nat", "nat66", "policy_route", "load-balancing_wan"]
     },
     "interfaces_bonding": {
+        "eoip": ["interfaces_eoip"],
         "ethernet": ["interfaces_ethernet"],
         "firewall": ["firewall"],
         "static_arp": ["protocols_static_arp"]
@@ -20,6 +21,11 @@
     },
     "interfaces_dummy": {
         "firewall": ["firewall"]
+    },
+    "interfaces_eoip": {
+        "bonding": ["interfaces_bonding"],
+        "firewall": ["firewall"],
+        "static_arp": ["protocols_static_arp"]
     },
     "interfaces_ethernet": {
         "firewall": ["firewall"],
@@ -109,6 +115,7 @@
         "bonding": ["interfaces_bonding"],
         "bridge": ["interfaces_bridge"],
         "dummy": ["interfaces_dummy"],
+        "eoip": ["interfaces_eoip"],
         "ethernet": ["interfaces_ethernet"],
         "geneve": ["interfaces_geneve"],
         "input": ["interfaces_input"],
